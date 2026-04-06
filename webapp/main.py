@@ -1,5 +1,5 @@
-import os
 import base64
+import os
 from typing import Union
 from os.path import dirname, abspath, join
 from fastapi import FastAPI
@@ -35,3 +35,22 @@ def generate(body: Body):
     """
     string = base64.b64encode(os.urandom(64))[:body.length].decode('utf-8')
     return {'token': string}
+
+
+# Add a pandemic model with text as string
+class Pandemic(BaseModel):
+    text: str
+
+
+# Create a FastAPI endpoint that accepts a POST request with a JSON body containing a single field called "text" and returns a checksum of the text
+@app.post('/checksum')
+def checksum(pandemic: Pandemic):
+    """
+    Generate a checksum of the input text. Example POST request body:
+
+    {
+        "text": "Hello, World!"
+    }
+    """
+    checksum_value = base64.b64encode(pandemic.text.encode('utf-8')).decode('utf-8')
+    return {'checksum': checksum_value}
